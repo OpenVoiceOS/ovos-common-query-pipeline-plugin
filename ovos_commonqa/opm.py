@@ -7,6 +7,7 @@ from typing import Dict, Optional, List, Union, Any, Tuple
 from ovos_bus_client.client import MessageBusClient
 from ovos_bus_client.message import Message
 from ovos_bus_client.session import SessionManager
+from ovos_bus_client.util import get_message_lang
 from ovos_config.config import Configuration
 from ovos_plugin_manager.solvers import find_multiple_choice_solver_plugins
 from ovos_plugin_manager.templates.pipeline import PipelinePlugin, IntentHandlerMatch
@@ -217,7 +218,8 @@ class CommonQAService(PipelinePlugin):
         """
         utt = message.data.get('utterance')
         sess = SessionManager.get(message)
-        query = Query(session_id=sess.session_id, query=utt, lang=sess.lang,
+        query = Query(session_id=sess.session_id, query=utt,
+                      lang=get_message_lang(message),
                       replies=[], extensions=[],
                       query_time=time.time(),
                       timeout_time=time.time() + self._max_time,

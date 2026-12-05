@@ -191,3 +191,47 @@ class TestCommonQuery(unittest.TestCase):
         self.assertIsNotNone(match)
         self.assertEqual(match.skill_id, "wiki.test")
         self.assertEqual(match.match_data["answer"], "answer 1")
+
+
+class TestQueryLanguage(unittest.TestCase):
+    """The Query carries the language of the utterance, not the session."""
+
+    def setUp(self):
+        self.bus = FakeBus()
+        self.skill = FakeWikiSkill()
+        self.skill._startup(self.bus, "wiki.test")
+        self.cc = CommonQAService(self.bus)
+        self.session = Session("test-utt-lang", lang="nl-NL")
+
+    def _message(self, msg_type, data):
+        return Message(msg_type, data,
+                       {"session": self.session.serialize(),
+                        "source": "audio", "destination": "skills"})
+
+    def test_handle_question_uses_utterance_lang(self):
+        msg = self._message("common_query.question",
+                            {"utterance": "what is the speed of light",
+                             "lang": "en-US"})
+        _, query = self.cc.handle_question(msg)
+        self.assertEqual(query.lang, "en-US")
+
+    def test_match_uses_utterance_lang(self):
+        queries = []
+        handle_question = self.cc.handle_question
+
+        def spy(message, emit_dispatch=True):
+            result = handle_question(message, emit_dispatch)
+            queries.append(result[1])
+            return result
+
+        self.cc.handle_question = spy
+        utt = "what is the speed of light"
+        msg = self._message("recognizer_loop:utterance", {"utterances": [utt]})
+        self.cc.match([utt], "en-US", msg)
+        self.assertEqual([q.lang for q in queries], ["en-US"])
+
+    def test_same_lang_unchanged(self):
+        msg = self._message("common_query.question",
+                            {"utterance": "what is the speed of light"})
+        _, query = self.cc.handle_question(msg)
+        self.assertEqual(query.lang, "nl-NL")
