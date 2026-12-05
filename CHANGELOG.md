@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.1.21a1](https://github.com/OpenVoiceOS/ovos-common-query-pipeline-plugin/tree/1.1.21a1) (2026-12-05)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-common-query-pipeline-plugin/compare/1.1.20a1...1.1.21a1)
+
+**Merged pull requests:**
+
+- fix: a query uses the language of its utterance, not the session language [\#111](https://github.com/OpenVoiceOS/ovos-common-query-pipeline-plugin/pull/111) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [1.1.20a1](https://github.com/OpenVoiceOS/ovos-common-query-pipeline-plugin/tree/1.1.20a1) (2026-10-22)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-common-query-pipeline-plugin/compare/1.1.19a1...1.1.20a1)
