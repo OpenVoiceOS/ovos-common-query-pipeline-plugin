@@ -39,6 +39,14 @@ class TestCommonQuery(unittest.TestCase):
         self.assertFalse(self.cc.is_question_like("play something", lang))
         self.assertFalse(self.cc.is_question_like("play some music", lang))
 
+    def test_is_question_like_nb_no(self):
+        lang = "nb-NO"
+        self.assertTrue(self.cc.is_question_like("hva er en datamaskin", lang))
+        self.assertTrue(self.cc.is_question_like("fortell meg om datamaskiner", lang))
+        self.assertFalse(self.cc.is_question_like("hvilken datamaskin", lang))
+        self.assertFalse(self.cc.is_question_like("spill litt musikk", lang))
+        self.assertFalse(self.cc.is_question_like("hvordan blir været i morgen", lang))
+
     def test_match(self):
         # TODO
         pass
