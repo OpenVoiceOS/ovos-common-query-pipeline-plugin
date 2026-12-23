@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.1.21a2](https://github.com/OpenVoiceOS/ovos-common-query-pipeline-plugin/tree/1.1.21a2) (2026-12-23)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-common-query-pipeline-plugin/compare/1.1.21a1...1.1.21a2)
+
+**Merged pull requests:**
+
+- chore: remove the GitLocalize leftovers [\#115](https://github.com/OpenVoiceOS/ovos-common-query-pipeline-plugin/pull/115) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [1.1.21a1](https://github.com/OpenVoiceOS/ovos-common-query-pipeline-plugin/tree/1.1.21a1) (2026-12-05)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-common-query-pipeline-plugin/compare/1.1.20a1...1.1.21a1)
