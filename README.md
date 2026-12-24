@@ -58,7 +58,7 @@ The plugin is one stage, with no `high`, `medium` or `low` tier. ovos-core also 
 | `reranker` | `ovos-flashrank-reranker-plugin` | Name of the reranker plugin to load. |
 | `min_reranker_score` | `0.2` | With a reranker, the plugin drops an answer with a lower score. `null` keeps all answers. |
 | `ignore_skill_scores` | `true` | With a reranker, it ranks all the answers that are left. `false` ranks only the answers with the highest confidence. |
-| `min_conf` | `0.01` | No match when the highest confidence of all replies is lower. |
+| `min_conf` | `0.01` | No match when the highest confidence of the replies is lower. |
 | `extension_time` | `1` | The plugin reads it. It does not change the length of the wait. |
 | `min_response_wait` | `1` | The plugin reads it and does not use it. |
 
@@ -66,7 +66,7 @@ The `mycroft.conf` of `ovos-config` sets `max_response_wait` to `6`, `extension_
 
 To configure the reranker, add a block with its name inside the plugin section. The plugin gives that block to the reranker.
 
-The plugin reads the legacy `intents.common_query` section only when `intents.ovos-common-query-pipeline-plugin` is empty. `ovos-config` 3.0 prereleases and later fill the new section, so the plugin does not read the legacy section with them. The plugin never reads `min_conf` from the legacy section.
+The plugin reads the legacy `intents.common_query` section only when `intents.ovos-common-query-pipeline-plugin` is empty. `ovos-config` 2.3.8a2 and later fill the new section, so the plugin does not read the legacy section with them. The plugin never reads `min_conf` from the legacy section.
 
 ## Documentation
 

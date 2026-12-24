@@ -31,7 +31,7 @@ The plugin waits for `max_response_wait` seconds. The default is 4 seconds, and 
 
 It stops earlier only when each known skill sends an answer. A reply with no answer does not count. Thus one skill that cannot answer makes the plugin wait the full time.
 
-The plugin does not wait for a skill that the session blacklists.
+The plugin does not wait for a skill that the session blacklists. When the session blacklists all the known skills, the plugin waits the full time and returns no match.
 
 A skill can send `searching: true`, but this does not make the wait longer. `extension_time` has no effect on the length of the wait.
 
@@ -60,7 +60,7 @@ The plugin then drops each answer with a score below `min_reranker_score`. The f
 
 ## The last check
 
-The plugin compares `min_conf` with the highest confidence of all the replies. A dropped answer counts in this comparison.
+The plugin compares `min_conf` with the highest confidence of the replies. An answer that `min_self_confidence` or the reranker dropped counts in this comparison. An answer from a blacklisted skill does not count.
 
 The `conf` field of the match data holds that highest value. It can be different from the confidence of the winning answer.
 

@@ -44,7 +44,7 @@ An utterance is a question when it has three words or more, separated by spaces.
 | 4 | `Play.voc` | not a question |
 | 5 | `QuestionWord.voc` | question |
 
-An utterance with no entry from `QuestionWord.voc` is not a question. An entry matches whole words. The match ignores letter case, accents and punctuation.
+An utterance with no entry from `QuestionWord.voc` is not a question. An entry matches whole words. The match ignores letter case and accents. It removes a mark inside a word, such as an apostrophe or a hyphen, and joins the two parts. Thus `what's` does not match the entry `what`. Other punctuation separates words.
 
 The plugin can receive more than one transcription of the same speech. It queries the skills with the first one that is a question, and ignores the others.
 

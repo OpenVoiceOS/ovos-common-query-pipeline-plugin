@@ -24,7 +24,7 @@ uv pip install --python .venv/bin/python --prerelease=allow ./tests/ovos_tskill_
 .venv/bin/pytest tests
 ```
 
-`.github/workflows/lint.yml` runs `ruff check .` through the shared workflow. A ruff finding does not fail the job.
+`.github/workflows/lint.yml` runs `ruff check .` and `actionlint` through the shared workflow. A ruff finding does not fail the job. An `actionlint` finding in a workflow file fails it.
 
 `.github/workflows/locale-check.yml` checks `ovos_commonqa/locale`. `.github/workflows/opm-check.yml` checks the plugin entry point.
 
@@ -47,7 +47,7 @@ The two query paths:
 Messages and sessions:
 
 - Do not call `Message.response()` on `question:query`. Use `reply()` with the topic name.
-- A query takes its language from the utterance, not from the session.
+- A query takes its language from the message. It takes the session language only when the message names none.
 - A session with `None` for `blacklisted_skills` must not raise an error.
 
 ## Release

@@ -117,9 +117,11 @@ def reject_lists():
 
 
 def norm(text):
+    """The fold of ovos-spec-tools: marks inside a word go, other marks separate."""
     text = unicodedata.normalize("NFD", text.strip().lower())
     text = "".join(c for c in text if not unicodedata.combining(c))
-    text = text.replace("'", "").replace("’", "")
+    text = "".join(c for c in text if c not in "'’ʼ·‧՚׳״"
+                   and unicodedata.category(c) not in ("Pc", "Pd"))
     return " ".join(re.sub(r"[^\w\s]", " ", text).split())
 
 

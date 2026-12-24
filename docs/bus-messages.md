@@ -18,7 +18,7 @@ This page is for a developer of a skill, or of a component that asks the plugin 
 | `question:query.response` | skill | `phrase`, `skill_id`, and then `searching` or `answer` with `conf` |
 | `question:action.<skill_id>` | ovos-core or plugin | the data of the winning reply, with `phrase` and `conf` |
 | `question:action` | ovos-core or plugin | the same, for a skill with the legacy class |
-| `common_query.question` | another component | `utterance` |
+| `common_query.question` | another component | `utterance`, and optionally `lang` |
 | `enclosure.mouth.think` | plugin, when a query starts | none |
 | `enclosure.mouth.reset` | plugin, when the wait ends | none |
 
@@ -37,7 +37,7 @@ The plugin links a reply to a query by the session ID of the message.
 
 ## A component that asks
 
-Send `common_query.question` with `utterance` to run one query. The plugin does not apply the [question rules](matching.md) to it. When an answer wins, the plugin sends the `question:action` message itself.
+Send `common_query.question` with `utterance` to run one query. The optional `lang` field sets the language that the reranker receives. The plugin does not apply the [question rules](matching.md) to it. When an answer wins, the plugin sends the `question:action` message itself.
 
 ---
 [← How the plugin selects an answer](answers.md) · [Home](index.md)
