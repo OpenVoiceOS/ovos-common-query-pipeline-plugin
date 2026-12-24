@@ -29,7 +29,7 @@ sequenceDiagram
 
 The plugin waits for `max_response_wait` seconds. The default is 4 seconds, and the `mycroft.conf` of `ovos-config` sets 6.
 
-It stops earlier only when each known skill sends an answer. A reply with no answer does not count. Thus one skill that cannot answer makes the plugin wait the full time.
+It stops earlier only when each known skill sends an answer. A reply with no answer does not count. Thus one skill that cannot answer makes the plugin wait the full time. [Issue #120](https://github.com/OpenVoiceOS/ovos-common-query-pipeline-plugin/issues/120) tracks this limit.
 
 The plugin does not wait for a skill that the session blacklists. When the session blacklists all the known skills, the plugin waits the full time and returns no match.
 

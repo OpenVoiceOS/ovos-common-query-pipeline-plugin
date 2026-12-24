@@ -44,7 +44,7 @@ An utterance is a question when it has three words or more, separated by spaces.
 | 4 | `Play.voc` | not a question |
 | 5 | `QuestionWord.voc` | question |
 
-An utterance with no entry from `QuestionWord.voc` is not a question. An entry matches whole words. The match ignores letter case and accents. It removes a mark inside a word, such as an apostrophe or a hyphen, and joins the two parts. Thus `what's` does not match the entry `what`. Other punctuation separates words.
+An utterance with no entry from `QuestionWord.voc` is not a question. An entry matches whole words. The match ignores letter case and accents. It removes a mark inside a word, such as an apostrophe or a hyphen, and joins the two parts. Thus `what's` does not match the entry `what`. [Issue #119](https://github.com/OpenVoiceOS/ovos-common-query-pipeline-plugin/issues/119) tracks this limit. Other punctuation separates words.
 
 The plugin can receive more than one transcription of the same speech. It queries the skills with the first one that is a question, and ignores the others.
 
@@ -52,7 +52,7 @@ When the plugin knows no common query skill, it returns no match and does not ch
 
 ## Question words that never match
 
-Some entries of `QuestionWord.voc` also contain an entry of a list that rejects the utterance. The rejection wins.
+Some entries of `QuestionWord.voc` also contain an entry of a list that rejects the utterance. The rejection wins. [Issue #118](https://github.com/OpenVoiceOS/ovos-common-query-pipeline-plugin/issues/118) tracks this limit.
 
 | Tag | Entries that do not make a question |
 |---|---|
@@ -66,7 +66,7 @@ Some entries of `QuestionWord.voc` also contain an entry of a list that rejects 
 | es-ES | `buscar`, `puede`, `¿Puede?`, `¿lo es?` |
 | gl-ES | `buscar`, `buscar información`, `podes`, `procurar`, `é` |
 
-In pt-BR and gl-ES, `MiscBlacklist.voc` holds `é`. The match ignores accents, so the plugin rejects each utterance in these languages that has the word `é` or `e`.
+In pt-BR and gl-ES, `MiscBlacklist.voc` holds `é`. The match ignores accents, so the plugin rejects each utterance in these languages that has the word `é` or `e`. [Issue #118](https://github.com/OpenVoiceOS/ovos-common-query-pipeline-plugin/issues/118) tracks this limit.
 
 ## Languages
 
