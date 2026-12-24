@@ -52,4 +52,4 @@ Messages and sessions:
 
 ## Release
 
-Do not edit `ovos_commonqa/version.py` or `CHANGELOG.md`. A merge to `dev` publishes an alpha release. Use conventional commit titles.
+Do not edit `ovos_commonqa/version.py` or `CHANGELOG.md`. A merge to `dev` publishes an alpha release. A merge that changes only documentation pages and figures publishes nothing. Use conventional commit titles.
