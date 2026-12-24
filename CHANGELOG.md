@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.1.21a3](https://github.com/OpenVoiceOS/ovos-common-query-pipeline-plugin/tree/1.1.21a3) (2026-12-24)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-common-query-pipeline-plugin/compare/1.1.21a2...1.1.21a3)
+
+**Merged pull requests:**
+
+- docs: rewrite the README and add a docs folder [\#121](https://github.com/OpenVoiceOS/ovos-common-query-pipeline-plugin/pull/121) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [1.1.21a2](https://github.com/OpenVoiceOS/ovos-common-query-pipeline-plugin/tree/1.1.21a2) (2026-12-23)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-common-query-pipeline-plugin/compare/1.1.21a1...1.1.21a2)
