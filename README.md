@@ -1,56 +1,81 @@
-# OVOS Common Query Framework
+# OVOS Common Query pipeline plugin
 
-The OVOS Common Query Framework answers questions. It gathers answers from several skills and picks the best one.
+<!-- agent-hint
+covers: install, pipeline position and configuration of the common query pipeline plugin
+source: ovos_commonqa/opm.py, pyproject.toml
+generated: no
+verify: python3 docs/check_examples.py
+see: docs/index.md
+-->
 
-Common Query is only as fast as the slowest CommonQuerySkill. Latency depends on which skills you install.
-
-## Features
-
-- **Utterance query type detection**: If the user utterance does not resemble a question (for example, it has no "who", "what", or "when"), the system does not try to answer.
-- **Skill availability check**: If no common query skills are installed, the system does not try to respond. It issues queries only when a matching skill is available.
-- **Answer selection**: A reranker plugin can evaluate multiple skill responses and select the most relevant one.
-- **Bad answer discarding**: A reranker with a minimum score threshold (`min_score`) discards poor or irrelevant answers.
-- **Timeout for late answers**: The system stops waiting for answers after 2 seconds. It ignores any response that arrives after this time.
+This [OpenVoiceOS](https://github.com/OpenVoiceOS) pipeline plugin answers general knowledge questions. It sends a question to the common query skills, collects their answers and selects one. The plugin writes no answer of its own. Each answer comes from a skill.
 
 ## Install
 
-This plugin ships with [ovos-core](https://github.com/OpenVoiceOS/ovos-core) by default. You do not need to install it explicitly.
+```bash
+uv pip install --prerelease=allow ovos-common-query-pipeline-plugin
+```
+
+Use the prerelease. These pages describe behaviour that the stable release 1.1.9 does not have, and release 1.1.9 requires `ovos-workshop` below version 8.
+
+Run the command in the environment that runs [ovos-core](https://github.com/OpenVoiceOS/ovos-core). Then restart ovos-core. The `plugins` extra of ovos-core also installs this package.
+
+You also need one or more common query skills. Without one, the plugin matches nothing.
+
+A reranker is optional. This command also installs [ovos-flashrank-reranker-plugin](https://github.com/OpenVoiceOS/ovos-flashrank-reranker-plugin):
 
 ```bash
-pip install ovos-common-query-pipeline-plugin
+uv pip install --prerelease=allow "ovos-common-query-pipeline-plugin[reranker]"
 ```
+
+## Add it to the pipeline
+
+The default pipeline of `ovos-config` does not list this plugin. Add the ID `ovos-common-query-pipeline-plugin` to `intents.pipeline` in `mycroft.conf`.
+
+A list in your `mycroft.conf` replaces the default list. Copy the full default list, then put the ID before `ovos-fallback-pipeline-plugin-medium`.
+
+The plugin is one stage, with no `high`, `medium` or `low` tier. ovos-core also accepts the legacy ID `common_qa`.
 
 ## Configuration
 
-### Reranker (optional)
-
-Rerankers, also called MultipleChoiceSolvers, are optional. Install one explicitly to rank and select the most relevant response from multiple common query skills (for example, Wolfram Alpha or Wikipedia).
-
-This example configures a reranker:
-
 ```json
-"intents": {
-    "common_query": {
-        "min_self_confidence": 0.5,
-        "min_reranker_score": 0.5,
-        "reranker": "ovos-flashrank-reranker-plugin",
-        "ovos-flashrank-reranker-plugin": {
-          "model": "ms-marco-TinyBERT-L-2-v2"
-        }
+{
+  "intents": {
+    "ovos-common-query-pipeline-plugin": {
+      "max_response_wait": 6,
+      "min_self_confidence": 0.5,
+      "min_reranker_score": 0.2,
+      "reranker": "ovos-flashrank-reranker-plugin"
     }
+  }
 }
 ```
 
-Notes:
-- A reranker plugin is optional. Install it explicitly for the framework to use it.
-- The example uses [ovos-flashrank-reranker-plugin](https://github.com/OpenVoiceOS/ovos-flashrank-reranker-plugin) with the `ms-marco-TinyBERT-L-2-v2` model. Other plugins and models work too, depending on your use case and performance needs.
-- Reranking may add latency on resource-constrained devices, such as a Raspberry Pi. Adjust the settings to match the device capabilities and the expected response time.
+| Key | Default | Effect |
+|---|---|---|
+| `max_response_wait` | `4` | Longest time in seconds that the plugin waits for answers. `0` selects the default. |
+| `min_self_confidence` | `0.5` | The plugin drops an answer with a lower confidence. |
+| `reranker` | `ovos-flashrank-reranker-plugin` | Name of the reranker plugin to load. |
+| `min_reranker_score` | `0.2` | With a reranker, the plugin drops an answer with a lower score. `null` keeps all answers. |
+| `ignore_skill_scores` | `true` | With a reranker, it ranks all the answers that are left. `false` ranks only the answers with the highest confidence. |
+| `min_conf` | `0.01` | No match when the highest confidence of the replies is lower. |
+| `extension_time` | `1` | The plugin reads it. It does not change the length of the wait. |
+| `min_response_wait` | `1` | The plugin reads it and does not use it. |
 
-## Related projects
+The `mycroft.conf` of `ovos-config` sets `max_response_wait` to `6`, `extension_time` to `3` and `reranker` to `ovos-flashrank-reranker-plugin`.
 
-- [OpenVoiceOS/ovos-core](https://github.com/OpenVoiceOS/ovos-core) — the assistant this plugin ships with
-- [OpenVoiceOS/ovos-plugin-manager](https://github.com/OpenVoiceOS/ovos-plugin-manager) — loads this plugin as an `opm.pipeline` entry point
-- [OpenVoiceOS/ovos-flashrank-reranker-plugin](https://github.com/OpenVoiceOS/ovos-flashrank-reranker-plugin) — example reranker plugin
+To configure the reranker, add a block with its name inside the plugin section. The plugin gives that block to the reranker.
+
+The plugin reads the legacy `intents.common_query` section only when `intents.ovos-common-query-pipeline-plugin` is empty. `ovos-config` 2.3.8a2 and later fill the new section, so the plugin does not read the legacy section with them. The plugin never reads `min_conf` from the legacy section.
+
+## Documentation
+
+| Page | What you get there |
+|---|---|
+| [What the plugin matches](docs/matching.md) | The rules that make an utterance a question, and the languages |
+| [How the plugin selects an answer](docs/answers.md) | The wait, the reranker and the selection |
+| [Bus messages](docs/bus-messages.md) | The messages between the plugin and the skills |
+| [OVOS technical manual](https://openvoiceos.github.io/beta-technical-manual/cq-pipeline/) | The common query pipeline in the full system |
 
 ## License
 
