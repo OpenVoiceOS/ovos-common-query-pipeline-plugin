@@ -101,5 +101,60 @@ class TestExtensionNeverShortensTheWindow(unittest.TestCase):
                       f"collection closed at {elapsed:.2f}s before the answer at 0.9s")
 
 
+class TestReplyWithNoAnswerCounts(unittest.TestCase):
+    """OVOS-COMMON-QUERY-1 §7.1: a skill with no answer responds so that the
+    window can close early. The wait ends when each known skill has replied,
+    with an answer or without one."""
+
+    MAX_WAIT = 3.0
+
+    def setUp(self):
+        self.bus = FakeBus()
+        self.cc = CommonQAService(self.bus, config={
+            "max_response_wait": self.MAX_WAIT,
+            "extension_time": 0.5,
+            "reranker": "none",
+        })
+        self.cc.common_query_skills = ["knows.skill", "no.answer.skill"]
+        self.replies = {}
+        self.bus.on("question:query", self._reply)
+
+    def tearDown(self):
+        self.cc.shutdown()
+
+    def _reply(self, message):
+        message = Message.deserialize(message) if isinstance(message, str) else message
+        for skill_id, data in self.replies.items():
+            for reply in ({"searching": True}, data):
+                self.bus.emit(message.reply("question:query.response", {
+                    "phrase": message.data["phrase"], "skill_id": skill_id, **reply}))
+
+    def _ask(self):
+        start = time.time()
+        _, query = self.cc.handle_question(
+            Message("common_query.question", {"utterance": "what is the speed of light"}))
+        return time.time() - start, [r["skill_id"] for r in query.replies]
+
+    def test_the_wait_ends_when_one_skill_has_no_answer(self):
+        self.replies = {"no.answer.skill": {"searching": False},
+                        "knows.skill": {"answer": "about 300000 km/s", "conf": 0.9}}
+        elapsed, answered_by = self._ask()
+        self.assertEqual(answered_by, ["knows.skill"])
+        self.assertLess(elapsed, 1.0)
+
+    def test_the_wait_ends_when_no_skill_has_an_answer(self):
+        self.replies = {"no.answer.skill": {"searching": False},
+                        "knows.skill": {"searching": False}}
+        elapsed, answered_by = self._ask()
+        self.assertEqual(answered_by, [])
+        self.assertLess(elapsed, 1.0)
+
+    def test_a_silent_skill_is_still_waited_for(self):
+        self.replies = {"knows.skill": {"answer": "about 300000 km/s", "conf": 0.9}}
+        elapsed, answered_by = self._ask()
+        self.assertEqual(answered_by, ["knows.skill"])
+        self.assertGreaterEqual(elapsed, self.MAX_WAIT)
+
+
 if __name__ == "__main__":
     unittest.main()
