@@ -303,17 +303,19 @@ class CommonQAService(PipelinePlugin):
             if answer:
                 LOG.info(f'Answer from {skill_id}')
                 query.replies.append(message.data)
-                if skill_id not in query.queried_skills:
-                    query.queried_skills.append(skill_id)
+            # OVOS-COMMON-QUERY-1 §7.1: a skill with no answer also responds,
+            # so that the wait can end early. It counts as a reply too
+            if skill_id not in query.queried_skills:
+                query.queried_skills.append(skill_id)
 
             # Remove the skill from list of timeout extensions
             if skill_id in query.extensions:
                 LOG.debug(f"Done waiting for {skill_id}")
                 query.extensions.remove(skill_id)
 
-            # if all skills answered, stop searching
+            # if all skills replied, stop searching
             if self.common_query_skills and set(query.queried_skills) == set(self.common_query_skills):
-                LOG.debug("All skills answered")
+                LOG.debug("All skills replied")
                 query.responses_gathered.set()
 
     def _query_timeout(self, message: Message, emit_dispatch: bool = True):
